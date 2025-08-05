@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: web_container
+    command: >
+      bash -c "
+      python manage.py makemigrations &&
+      python manage.py migrate &&
+      python manage.py runserver 0.0.0.0:8000"
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    depends_on:
+      - micro
+
+  micro:
+    image: snowplow/snowplow-micro:1.4.0
+    container_name: micro
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./config:/config
+    environment:
+      - MICRO_CONFIG=/config/micro.conf
